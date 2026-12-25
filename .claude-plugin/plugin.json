@@ -1,0 +1,10 @@
+{
+  "name": "qafriend",
+  "displayName": "QAFriend",
+  "version": "0.1.0",
+  "description": "Takes over repetitive mobile QA work. First tool: /qafriend:impact, which suggests what to retest after a code change.",
+  "author": {
+    "name": "QAFriend"
+  },
+  "keywords": ["qa", "testing", "mobile", "regression", "impact-analysis"]
+}
