@@ -2,7 +2,7 @@
   "name": "qafriend",
   "displayName": "QAFriend",
   "version": "0.1.0",
-  "description": "Takes over repetitive mobile QA work. First tool: /qafriend:impact, which suggests what to retest after a code change.",
+  "description": "Takes over repetitive mobile QA work. /qafriend:impact suggests what to test after a code change. /qafriend:cases writes test cases from a user story and asks about what the story leaves open.",
   "author": {
     "name": "QAFriend"
   },
