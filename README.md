@@ -70,7 +70,7 @@ QAFriend was compared with plain Claude Code on past changes of [FevLock](https:
 | | Ticket and code: skill | Ticket and code: plain Claude | Code only: skill | Code only: plain Claude |
 |---|---|---|---|---|
 | Reports | 8 | 8 | 4 | 4 |
-| Areas found | 77 of 88 | 81 of 88 | 31 of 40 | 32 of 40 |
+| Areas found | 75 of 88 | 80 of 88 | 31 of 40 | 32 of 40 |
 | Planted differences from the ticket found | 16 of 16 | 16 of 16 | – | – |
 | Reports with a wrong claim | 1 | 3 | 0 | 1 |
 | Reports suggesting tests outside the project's scope | 0 | 5 | 0 | 2 |
@@ -82,6 +82,9 @@ QAFriend was compared with plain Claude Code on past changes of [FevLock](https:
 **Read these numbers with care:**
 - It is one project with very good documentation, one ticket and two other changes, with one or two runs of each setup. Small differences mean nothing here.
 - The skill, the lists of areas and the counting were done with Claude, not by an independent person.
+- The "Ticket and code" numbers come from a second, blind count: the reports were shuffled and their names removed. It wasn't fully blind, because the skill's layout and the commit hashes were still visible. The first count gave 77 and 81 of 88. The tester scored two of the 16 reports as well and agreed on 18 of 22 areas.
+- During the blind count, one area on the list turned out to expect something the app doesn't do. The rule for it was corrected and applied to all 16 reports.
+- "Ticket and code" was measured with two earlier drafts of the skill, numbered 3 and 3.1 during development. The current draft, 3.2, hasn't been counted.
 - Bug claims were checked in the code, some of them with unit tests, but nothing was run on a phone.
 
 ## Checklists
