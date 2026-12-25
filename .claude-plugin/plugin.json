@@ -6,5 +6,6 @@
   "author": {
     "name": "QAFriend"
   },
+  "license": "MIT",
   "keywords": ["qa", "testing", "mobile", "regression", "impact-analysis"]
 }

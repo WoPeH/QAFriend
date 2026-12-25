@@ -93,3 +93,7 @@ Plain Markdown, usable on their own:
 - [Exploratory testing](checklists/exploratory-testing.md): the main functions first, then interruptions, network, permissions and more.
 
 They separate what applies to every app from what is specific to native, hybrid and mobile web apps.
+
+## License
+
+[MIT](LICENSE)
