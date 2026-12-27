@@ -1,11 +1,13 @@
 # QAFriend
 
-QAFriend is a [Claude Code](https://code.claude.com/docs) plugin for people who test mobile apps. It takes over the repetitive work around testing. It has two commands, two tested prompts, one for [analyzing a ticket](#a-prompt-for-analyzing-a-ticket) and one for [writing a checklist](#a-prompt-for-a-checklist), and four checklists that also work without AI:
+QAFriend is a [Claude Code](https://code.claude.com/docs) plugin for people who test mobile apps. It takes over the repetitive work around testing. There are two commands:
 
 | Command | The question it answers |
 |---|---|
 | [`/qafriend:impact`](#qafriendimpact) | A change is ready for testing. What should I test? |
 | [`/qafriend:cases`](#qafriendcases) | Here is a user story. What are the test cases, and what does the story leave open? |
+
+It also has two tested prompts, one for [analyzing a ticket](#a-prompt-for-analyzing-a-ticket) and one for [writing a checklist](#a-prompt-for-a-checklist), and [four checklists](#checklists) that also work without AI.
 
 **Status:** early version (0.1), tried on one project. What the tests showed, including what didn't work: [What we learned](#what-we-learned).
 
@@ -35,9 +37,9 @@ From a report on a test branch with this bug planted in it:
 
 Give it the text of a user story or ticket. It writes manual test cases, and where the story doesn't say what should happen, it asks instead of guessing.
 
-> **Best for thin stories, and it costs more.** On short or vague stories it avoids guesses that a normal prompt writes as facts. On a detailed story a short prompt of your own does about as well. In the test below, the skill took about 35 to 45% more time and cost about 45 to 60% more per story than the prompt.
+> This command is best for thin stories, and it costs more. On short or vague stories it avoids guesses that a normal prompt writes as facts. On a detailed story a short prompt of your own does about as well. In the test below, the skill took about 35 to 45% more time and cost about 45 to 60% more per story than the prompt.
 >
-> **If you only want fewer guesses, you don't need the skill:** adding "Ask instead of guessing." to your own prompt did the same in our test. Use the skill if you want the same format every time, with each check linked to a criterion and each question to the cases it blocks.
+> If you only want fewer guesses, you don't need the skill: adding "Ask instead of guessing." to your own prompt did the same in our test. Use the skill if you want the same format every time, with each check linked to a criterion and each question to the cases it blocks.
 
 | Section | What it tells you |
 |---|---|
@@ -71,9 +73,9 @@ Copy this and put the text of the ticket at the end. It needs no plugin:
 Please analyze this user story for me. Start with a verdict: ready, ready with questions (say what I can already test) or not ready, with the reason in one sentence. If the story is so thin that it should go back to refinement, say not ready. Then a summary in 3 to 5 sentences. Then write questions for unclear or ambiguous parts: first the ones that block testing, then the smaller ones. Say who to ask (BA/PO, designer or dev), and quote both places if the ticket contradicts itself. For a clear ticket keep it short, for a thin one ask everything I need to know. Don't ask what the ticket already answers, what is out of scope, or what is about the whole app and not this story. Ask instead of guessing. <ticket>
 ```
 
-In our test, this prompt found all 16 problems planted in six tickets and asked 2 needless questions. A tester chose its report over the command's in 5 of 6 cases. Two things to know:
-- **Check its verdict yourself.** It matched the tester's in only 3 of 6 tickets. All three times it was too careful, and said "ready with questions" where the tester said "ready".
-- **The reports are long,** about 560 words on average.
+In our test, this prompt found all 16 problems planted in six tickets and asked 2 needless questions. A tester chose its report over the command's in 5 of 6 cases. The reports are long, about 560 words on average.
+
+Check its verdict yourself. It matched the tester's in only 3 of 6 tickets. The other three times it was too careful, and said "ready with questions" where the tester said "ready".
 
 ## A prompt for a checklist
 
@@ -113,10 +115,10 @@ Some lines from a list on high level, for a password generator:
 > - Number of characters in the password matches the number shown
 > - New password at once when the length changes (? already while dragging or only on release)
 
-In our test, five of its lists were counted: every requirement had a line, and no expected result was made up. Three things to know:
-- **Send the questions to the BA before you test.** Each one is marked with `(?`. Delete a line that is only a question. If it also has a check, like the last one above, keep the check and remove only the question.
-- **Analyze a thin ticket first,** with the prompt above. This one should refuse a raw ticket, but in our test it wrote a list of about 40 lines, mostly questions.
-- **The lists are long,** 46 to 72 lines on high level and about 115 on low. Delete what you don't need.
+In our test, five of its lists were counted: every requirement had a line, and no expected result was made up. When you use it:
+- Send the questions to the BA before you test. Each one is marked with `(?`. Delete a line that is only a question. If it also has a check, like the last one above, keep the check and remove only the question.
+- Analyze a thin ticket first, with the prompt above. This one should refuse a raw ticket, but in our test it wrote a list of about 40 lines, mostly questions.
+- Delete what you don't need. The lists are long, 46 to 72 lines on high level and about 115 on low.
 
 ## How to use it
 
@@ -160,11 +162,11 @@ For `/qafriend:impact` you can also keep a list of what broke what before in `.q
 
 ## Does it work better than plain Claude?
 
-**In short:** `impact` doesn't find more, but its reports are easier to check. `cases` guesses less on thin stories than a normal prompt, but one more sentence in the prompt does that too. What it adds is a fixed format, and it costs more. For analyzing tickets and for checklists, a command had no clear advantage over a good prompt, so there are only prompts for them.
+`impact` doesn't find more, but its reports are easier to check. `cases` guesses less on thin stories than a normal prompt, but one more sentence in the prompt does that too. What `cases` adds is a fixed format, and it costs more. For analyzing tickets and for checklists, a command had no clear advantage over a good prompt, so there are only prompts for them.
 
 ### `/qafriend:impact`
 
-**It doesn't find more.** Its reports are easier to check, and they stay within what the project covers.
+It doesn't find more than plain Claude, but its reports are easier to check and stay within what the project covers.
 
 QAFriend was compared with plain Claude Code on past changes of [FevLock](https://github.com/WoPeH/FevLock), a practice password manager for Android. Both got the same change, on Opus 5.6 and Sonnet 5.6. For each change, a list of areas a good report should cover was written before the runs.
 
@@ -180,7 +182,7 @@ QAFriend was compared with plain Claude Code on past changes of [FevLock](https:
 
 "Code only" was measured with an older version of the skill, before its reports were cut to about half the length. In four of the eight plain reports with a ticket, the prompt was written by a manual tester in their own words.
 
-**Read these numbers with care:**
+Limits of this test:
 - It is one project with very good documentation, one ticket and two other changes, with one or two runs of each setup. Small differences mean nothing here.
 - The skill, the lists of areas and the counting were done with Claude, not by an independent person.
 - The "Ticket and code" numbers come from a second, blind count: the reports were shuffled and their names removed. It wasn't fully blind, because the skill's layout and the commit hashes were still visible. The first count gave 77 and 81 of 88. The tester scored two of the 16 reports as well and agreed on 18 of 22 areas.
@@ -190,7 +192,7 @@ QAFriend was compared with plain Claude Code on past changes of [FevLock](https:
 
 ### `/qafriend:cases`
 
-**It helps on thin stories, but so does one more sentence in your prompt.** On a thin story the skill asked where a normal prompt guessed. With "Ask instead of guessing." added, the prompt stopped guessing too. On the detailed version of the same story, the skill and the normal prompt were about equally good.
+On a thin story the skill asked where a normal prompt guessed. With "Ask instead of guessing." added, the prompt stopped guessing too. On the detailed version of the same story, the skill and the normal prompt were about equally good.
 
 The skill was compared with the prompt a manual tester normally uses, on one FevLock story that the skill wasn't built on. The story came in two versions: the full one, with a gap and a contradiction planted in it, and a thin one, as a busy analyst might write it. Everything ran on Opus 5.6, four times for each setup and version. What counts as good enough was decided before the runs, and the skill met it.
 
@@ -206,14 +208,14 @@ The skill was compared with the prompt a manual tester normally uses, on one Fev
 | Average time | 150 s | 112 s | 106 s | 72 s |
 | Average cost at API prices | $0.48 | $0.33 | $0.35 | $0.22 |
 
-**Read these numbers with care:**
-- **The gap is less certain than it looks.** 8 of the 11 invented results are borderline, for example "The app confirms that the copy was saved". That one appeared four times, and without it the test would have counted as inconclusive. Without all the borderline ones it is 3 against 0, and the missing points asked about are 14 against 13. The direction was the same every time: each of the prompt's four thin reports had at least one invented result, none of the skill's did.
+Limits of this test:
+- The gap is less certain than it looks. 8 of the 11 invented results are borderline, for example "The app confirms that the copy was saved". That one appeared four times, and without it the test would have counted as inconclusive. Without all the borderline ones it is 3 against 0, and the missing points asked about are 14 against 13. The direction was the same every time: each of the prompt's four thin reports had at least one invented result, none of the skill's did.
 - It is one story from one project, with one model.
 - The stories, the answer keys, the skill and the counting were done with Claude, not by an independent person. Claude had also read the test story before writing the skill.
 - The reports were counted under random numbers, in a session that hadn't seen the skill. It wasn't fully blind, because the skill's format can be recognised. The tester scored two of the 16 reports as well and agreed on 34 of 38 points about coverage and questions.
 - Nobody has run these test cases on a phone.
 
-**With one more sentence in the prompt.** Afterwards, the same prompt was run with "Ask instead of guessing." added, four times on the thin story. All 12 thin reports were then counted together, by two sessions that worked separately:
+Afterwards, the same prompt was run with "Ask instead of guessing." added, four times on the thin story. All 12 thin reports were then counted together, by two sessions that worked separately:
 
 | Total of 4 reports, thin story | Prompt | Prompt with the sentence | Skill |
 |---|---|---|---|
@@ -231,7 +233,7 @@ The skill was compared with the prompt a manual tester normally uses, on one Fev
 
 ### Ticket analysis: the command we dropped
 
-**A prompt you can paste gave reports the tester would rather use.** The command, `/qafriend:requirements`, read a ticket and wrote a verdict, a summary and the questions to ask. It was tested in two rounds, each with six new tickets: some raw, some detailed with hidden problems, some complete. Everything ran on Opus 5.6, once per ticket and setup.
+The command, `/qafriend:requirements`, read a ticket and wrote a verdict, a summary and the questions to ask. The tester would rather use the reports from a prompt you can paste. The command was tested in two rounds, each with six new tickets: some raw, some detailed with hidden problems, some complete. Everything ran on Opus 5.6, once per ticket and setup.
 
 - **Round 1:** the command against the tester's usual prompt, plus the sentence "Ask instead of guessing."
 - **Round 2:** a reworked command against the improved prompt above. Both used what round 1 had shown.
@@ -250,7 +252,7 @@ The bar was set before the first round and stayed the same. The command had to m
 
 Bold marks the parts of the bar that the command met. The tester wrote down a verdict for each ticket before seeing any report, then chose between two reports without names.
 
-**Read these numbers with care:**
+Limits of this test:
 - One run per ticket and setup, one tester, and tickets for one app. One choice more or less is chance.
 - The rounds had different tickets, so compare only within a round.
 - The choice wasn't fully blind: the command's layout can be recognized, and by round 2 the tester knew both.
@@ -260,7 +262,7 @@ Bold marks the parts of the bar that the command met. The tester wrote down a ve
 
 ### Checklists: the command we didn't keep
 
-**More information didn't give a better list.** The command had the same rules as the prompt, word for word. In addition, it read the [UI elements checklist](checklists/ui-elements.md), and could read a team's own version of it. The idea was that this would help most on low level.
+The command had the same rules as the prompt, word for word. It also read the [UI elements checklist](checklists/ui-elements.md), and could read a team's own version of it. We expected this to help most on low level, but the extra information didn't give a better list.
 
 Both were tuned on one story and then frozen. The test had three detailed tickets on high level, two of them also on low level, and one raw ticket that should be refused. Everything ran on Opus 5.6, once per ticket, level and setup. The bar was set before the runs, and the command had to meet all four parts:
 
@@ -278,7 +280,7 @@ Bold marks the part of the bar that the command met. The averages are for the fi
 
 The tester had also written their own lists for two of the tickets, before seeing any other. Both setups had 24 of their 25 checks.
 
-**Read these numbers with care:**
+Limits of this test:
 - One run per pair, one tester, one app. Three choices against two is chance: the test shows no advantage for the command, not that the prompt is better.
 - Only two pairs were on low level, where the elements file matters most.
 - All three invented results are borderline, such as "Looks like a link" for a website address.
@@ -287,41 +289,46 @@ The tester had also written their own lists for two of the tickets, before seein
 
 ## What we learned
 
-From all four tests. Most of these points come from a few runs on one app, so take them as hints, not as proof.
+These points come from all four tests. Most of them rest on a few runs on one app, so take them as hints, not as proof.
 
-**Prompt or command?**
-- **Try a better prompt first.** In none of the four tests did a command find clearly more than a good prompt. `cases` did beat a normal prompt on a thin story, until that prompt got one more sentence: "Ask instead of guessing."
-- **What a command adds is a fixed format and limits.** `impact` stays within the project's scope and gives a line of code for its claims. `cases` links every check to a criterion. That is worth it when a team or a tool needs the same format every time.
-- **For ticket analysis, the format wasn't enough.** The command's reports were half as long and its verdicts were closer to the tester's. The tester still chose the prompt's report in 8 of 12 pairs.
+### Prompt or command?
 
-**Analyzing tickets**
-- **Say what not to ask.** The usual prompt asked 12 needless questions in six reports. The improved one, told to leave out what the ticket answers, what is out of scope and what is about the whole app, asked 2. The tickets were different, so this is only a hint.
-- **Don't limit the number of questions.** A fixed limit of five smaller questions made the command weak on thin tickets, where questions matter most. The number should follow the gaps in the ticket.
-- **A specific question is about one concrete thing,** such as a field, a button or a moment in the flow. It doesn't need an example. "Which fields does the search look in?" is enough.
-- **AI is too careful with "ready".** Both prompts often held back tickets that the tester would have started to test. Treat the verdict as a suggestion.
-- **Written definitions aren't how people decide.** The command first followed the definition "a contradiction in the main flow means not ready". The tester saw it differently: if one answer solves it, the ticket is ready with questions. "Not ready" means that it has to go back to refinement.
-- **Raw tickets shouldn't get to testing at all.** On a very thin ticket, the most useful result is the list of questions for refinement.
-- **It catches what is easy to read past.** In a ticket that looked ready, both setups noticed that the groups in an example had 23 entries together while the total said 21, and that names were limited to 30 characters while longer ones were to be "cut off".
-- **It can know more than the ticket's author.** A ticket said that Android doesn't let an app in the background check the clipboard. The improved prompt pointed out that this is only true from Android 10, while the project also supports Android 9.
+- Try a better prompt first. In none of the four tests did a command find clearly more than a good prompt. `cases` did beat a normal prompt on a thin story, until that prompt got one more sentence: "Ask instead of guessing."
+- What a command adds is a fixed format and limits. `impact` stays within the project's scope and gives a line of code for its claims, and `cases` links every check to a criterion. That is worth it when a team or a tool needs the same format every time.
+- For ticket analysis, the format wasn't enough. The command's reports were half as long and its verdicts were closer to the tester's, but the tester still chose the prompt's report in 8 of 12 pairs.
 
-**Writing checklists**
-- **More information isn't automatically better.** The command read a file with checks for 31 UI elements. On low level, where it should have helped, the tester chose the lists written without it.
-- **Show what a guess looks like.** The first version of the prompt still wrote a few guesses as facts, although it was told not to. A rule with a wrong and a right example helped.
-- **Fixing one mistake can cause another.** The prompt once refused a ticket that could be tested, so we added "if you are in doubt, write the checklist". Later it also wrote one for a raw ticket. We haven't tested if that sentence is the reason.
-- **A contradiction is a question for the BA, not a check.** The prompt marks it in the list, but nobody can tick it off. It has to be answered first.
+### Analyzing tickets
 
-**Test cases and change impact**
-- **Missing coverage isn't the main risk, guessing is.** On a thin story, a normal prompt covered every criterion, but wrote guesses as expected results. A tester would then report bugs that aren't there.
-- **A project file keeps the reports in scope.** Platforms and limits belong in `.qafriend/project.md`, not in a command, because every project tests something else.
-- **A commit alone isn't enough to plan a retest.** It doesn't say what existed before. A ticket together with the branch works best.
+- Tell the prompt what not to ask. The usual prompt asked 12 needless questions in six reports. The improved one, told to leave out what the ticket answers, what is out of scope and what is about the whole app, asked 2. The tickets were different, so this is only a hint.
+- Don't limit the number of questions. It should follow the gaps in the ticket. A fixed limit of five smaller questions made the command weak on thin tickets, where questions matter most.
+- A specific question is about one concrete thing, such as a field, a button or a moment in the flow. It doesn't need an example: "Which fields does the search look in?" is enough.
+- Treat the verdict as a suggestion. AI is too careful with "ready": both prompts often held back tickets that the tester would have started to test.
+- People don't decide by written definitions. The command first followed the definition "a contradiction in the main flow means not ready". The tester saw it differently: if one answer solves it, the ticket is ready with questions, and "not ready" means that it has to go back to refinement.
+- Raw tickets shouldn't get to testing at all. On a very thin ticket, the most useful result is the list of questions for refinement.
+- AI catches what is easy to read past. In a ticket that looked ready, both setups noticed that the groups in an example had 23 entries together while the total said 21, and that names were limited to 30 characters while longer ones were to be "cut off".
+- It can also know more than the ticket's author. One ticket said that Android doesn't let an app in the background check the clipboard. The improved prompt pointed out that this is only true from Android 10, while the project also supports Android 9.
 
-**Testing AI tools**
-- **Set the bar before the first run.** Without it, it would have been easy to keep the command for ticket analysis: its reports were shorter and faster, with fewer needless questions.
-- **Compare with the prompt you really use,** and with the best one you can write. A weak prompt makes every command look good.
-- **Let a person choose without names.** The counts favored the command, the tester's choice didn't.
-- **One person's taste changes.** In round 1 the tester chose the short report for both complete tickets, in round 2 the longer one for both.
-- **Planted problems are often too easy.** Even the harder ones in round 2 were all found by both setups.
-- **The exact numbers depend on who counts.** The same four reports had 11 invented results in one count and 15 in another. An answer key can be wrong too: one of ours was.
+### Writing checklists
+
+- More information isn't automatically better. The command read a file with checks for 31 UI elements, but on low level, where it should have helped, the tester chose the lists written without it.
+- Show what a guess looks like. The first version of the prompt still wrote a few guesses as facts, although it was told not to. A rule with a wrong and a right example helped.
+- Fixing one mistake can cause another. The prompt once refused a ticket that could be tested, so we added "if you are in doubt, write the checklist". Later it also wrote one for a raw ticket. We haven't tested if that sentence is the reason.
+- A contradiction is a question for the BA, not a check. The prompt marks it in the list, but nobody can tick it off, so it has to be answered first.
+
+### Test cases and change impact
+
+- The main risk is guessing, not missing coverage. On a thin story, a normal prompt covered every criterion but wrote guesses as expected results. A tester would then report bugs that aren't there.
+- A project file keeps the reports in scope. Platforms and limits belong in `.qafriend/project.md`, not in a command, because every project tests something else.
+- A commit alone isn't enough to plan a retest, because it doesn't say what existed before. A ticket together with the branch works best.
+
+### Testing AI tools
+
+- Set the bar before the first run. Without it, it would have been easy to keep the command for ticket analysis: its reports were shorter and faster, with fewer needless questions.
+- Compare with the prompt you really use, and with the best one you can write. A weak prompt makes every command look good.
+- Let a person choose without names. The counts favored the command, but the tester's choice didn't.
+- One person's taste changes. In round 1 the tester chose the short report for both complete tickets, in round 2 the longer one for both.
+- Planted problems are often too easy. Even the harder ones in round 2 were all found by both setups.
+- The exact numbers depend on who counts. The same four reports had 11 invented results in one count and 15 in another. An answer key can be wrong too: one of ours was.
 
 ## Checklists
 
