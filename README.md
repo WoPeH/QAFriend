@@ -1,6 +1,6 @@
 # QAFriend
 
-QAFriend is a [Claude Code](https://code.claude.com/docs) plugin for people who test mobile apps. It takes over the repetitive work around testing. It has two commands, [a tested prompt](#a-prompt-for-analyzing-a-ticket) for analyzing tickets, and three checklists that also work without AI:
+QAFriend is a [Claude Code](https://code.claude.com/docs) plugin for people who test mobile apps. It takes over the repetitive work around testing. It has two commands, two tested prompts, one for [analyzing a ticket](#a-prompt-for-analyzing-a-ticket) and one for [writing a checklist](#a-prompt-for-a-checklist), and four checklists that also work without AI:
 
 | Command | The question it answers |
 |---|---|
@@ -75,6 +75,49 @@ In our test, this prompt found all 16 problems planted in six tickets and asked 
 - **Check its verdict yourself.** It matched the tester's in only 3 of 6 tickets. All three times it was too careful, and said "ready with questions" where the tester said "ready".
 - **The reports are long,** about 560 words on average.
 
+## A prompt for a checklist
+
+You have a ticket that is ready for testing and want short lines to tick off, not full test cases. This is a prompt too. We built a command from it and [didn't keep it](#checklists-the-command-we-didnt-keep).
+
+Copy this and put the text of the ticket at the end. For detailed checks, change `high` to `low` in the third line. It needs no plugin:
+
+```text
+Create a checklist for the ticket below. Don't make any assumptions, write questions instead. Make it logical: follow the way a user goes through the feature, from the first step to the last and from the top of the screen to the bottom.
+
+Level: high
+- High: short lines to tick off. Sub-points only where a part has several things to check.
+- Low: the same lines as on high, none dropped, each opened up into detailed checks. For a date picker, for example: start date, earliest and latest date, date format, Cancel, date kept after leaving the screen.
+
+Rules:
+- Every requirement in the ticket has a line, also the ones in the notes. The length follows the ticket.
+- Each line names one concrete thing: a field, a button, a state, a moment. Not "Check errors", but "Wrong password message".
+- Add an expected result only if the ticket gives one that isn't obvious, such as an exact text or a limit.
+- Never write a guess as a fact, also not on low level or when it seems likely. If the ticket doesn't say what should happen, name the case and ask: not "- Space at the end of the name is removed", but "- Space at the end of the name (? kept or removed)".
+- Unclear or contradictory: still a line, with the question on it, such as "- Order of the results (? by name or by date)". No separate list of questions.
+- Only this ticket. Leave out what is out of scope and what belongs to the whole app, such as accessibility, translations, dark mode or failed saving, unless the ticket changes it.
+- Mobile and tricky checks only with a reason in this ticket, in their own section at the end.
+- Platforms come from .qafriend/project.md if there is one, otherwise from the ticket.
+- Say each thing once. No filler such as "Verify that the user is able to".
+
+Format: plain "- " lines, sub-points with two spaces in front. No steps, tables or test cases. Sections by screen, and by part of the screen if it is large. With several sections, start with one overview line: Login -> Home -> Settings. A small ticket gets one flat list. Reply with the checklist only.
+
+Don't write a checklist only if the ticket has to go back to refinement: its main flow has no clear result, or about half or more of what it asks for is only named. Then say so in two or three lines, name the biggest gaps and suggest analyzing the ticket first. One contradiction or a few gaps are never a reason, put the question on the line. If you are in doubt, write the checklist: a wrong refusal is worse than many questions. The level makes no difference here. If I write "anyway", always write the checklist.
+
+Ticket:
+<ticket>
+```
+
+Some lines from a list on high level, for a password generator:
+
+> - Current length as a number next to the slider
+> - Number of characters in the password matches the number shown
+> - New password at once when the length changes (? already while dragging or only on release)
+
+In our test, five of its lists were counted: every requirement had a line, and no expected result was made up. Three things to know:
+- **Send the questions to the BA before you test.** Each one is marked with `(?`. Delete a line that is only a question. If it also has a check, like the last one above, keep the check and remove only the question.
+- **Analyze a thin ticket first,** with the prompt above. This one should refuse a raw ticket, but in our test it wrote a list of about 40 lines, mostly questions.
+- **The lists are long,** 46 to 72 lines on high level and about 115 on low. Delete what you don't need.
+
 ## How to use it
 
 You need Claude Code and a copy of this repository. There is no API key to set up: it runs on your Claude Code plan.
@@ -117,7 +160,7 @@ For `/qafriend:impact` you can also keep a list of what broke what before in `.q
 
 ## Does it work better than plain Claude?
 
-**In short:** `impact` doesn't find more, but its reports are easier to check. `cases` guesses less on thin stories than a normal prompt, but one more sentence in the prompt does that too. What it adds is a fixed format, and it costs more. For ticket analysis, a good prompt was the better choice, so there is no command for it.
+**In short:** `impact` doesn't find more, but its reports are easier to check. `cases` guesses less on thin stories than a normal prompt, but one more sentence in the prompt does that too. What it adds is a fixed format, and it costs more. For analyzing tickets and for checklists, a command had no clear advantage over a good prompt, so there are only prompts for them.
 
 ### `/qafriend:impact`
 
@@ -215,12 +258,39 @@ Bold marks the parts of the bar that the command met. The tester wrote down a ve
 - Both setups found every planted problem, so that part of the test can't tell them apart.
 - In the only pair the command won in round 2, the prompt's run had mistyped a path and couldn't read the project file.
 
+### Checklists: the command we didn't keep
+
+**More information didn't give a better list.** The command had the same rules as the prompt, word for word. In addition, it read the [UI elements checklist](checklists/ui-elements.md), and could read a team's own version of it. The idea was that this would help most on low level.
+
+Both were tuned on one story and then frozen. The test had three detailed tickets on high level, two of them also on low level, and one raw ticket that should be refused. Everything ran on Opus 5.6, once per ticket, level and setup. The bar was set before the runs, and the command had to meet all four parts:
+
+| | Needed | Command | Prompt |
+|---|---|---|---|
+| Low level: chosen by the tester | 2 of 2 | 0 of 2 | 2 of 2 |
+| High level: chosen, or "no difference" | 2 of 3 | **2 of 3** | 1 of 3 |
+| Refuses the raw ticket, writes the others | yes | no, it wrote all | no, it wrote all |
+| Invented results / dropped requirements, in all | no more than the prompt | 3 / 1 | 0 / 0 |
+| Average length, in words | – | 909 | 831 |
+| Average time | – | 22 s | 20 s |
+| Average cost at API prices | – | $0.14 | $0.08 |
+
+Bold marks the part of the bar that the command met. The averages are for the five pairs, without the raw ticket.
+
+The tester had also written their own lists for two of the tickets, before seeing any other. Both setups had 24 of their 25 checks.
+
+**Read these numbers with care:**
+- One run per pair, one tester, one app. Three choices against two is chance: the test shows no advantage for the command, not that the prompt is better.
+- Only two pairs were on low level, where the elements file matters most.
+- All three invented results are borderline, such as "Looks like a link" for a website address.
+- The tester had seen reports about the same tickets in the test of ticket analysis.
+- Claude wrote the tickets, the prompt, the command and the elements file. Another Claude session counted the mistakes without knowing which list was which. The comparison with the tester's own lists wasn't blind.
+
 ## What we learned
 
-From all three tests. Most of these points come from a few runs on one app, so take them as hints, not as proof.
+From all four tests. Most of these points come from a few runs on one app, so take them as hints, not as proof.
 
 **Prompt or command?**
-- **Try a better prompt first.** In none of the three tests did a command find clearly more than a good prompt. `cases` did beat a normal prompt on a thin story, until that prompt got one more sentence: "Ask instead of guessing."
+- **Try a better prompt first.** In none of the four tests did a command find clearly more than a good prompt. `cases` did beat a normal prompt on a thin story, until that prompt got one more sentence: "Ask instead of guessing."
 - **What a command adds is a fixed format and limits.** `impact` stays within the project's scope and gives a line of code for its claims. `cases` links every check to a criterion. That is worth it when a team or a tool needs the same format every time.
 - **For ticket analysis, the format wasn't enough.** The command's reports were half as long and its verdicts were closer to the tester's. The tester still chose the prompt's report in 8 of 12 pairs.
 
@@ -233,6 +303,12 @@ From all three tests. Most of these points come from a few runs on one app, so t
 - **Raw tickets shouldn't get to testing at all.** On a very thin ticket, the most useful result is the list of questions for refinement.
 - **It catches what is easy to read past.** In a ticket that looked ready, both setups noticed that the groups in an example had 23 entries together while the total said 21, and that names were limited to 30 characters while longer ones were to be "cut off".
 - **It can know more than the ticket's author.** A ticket said that Android doesn't let an app in the background check the clipboard. The improved prompt pointed out that this is only true from Android 10, while the project also supports Android 9.
+
+**Writing checklists**
+- **More information isn't automatically better.** The command read a file with checks for 31 UI elements. On low level, where it should have helped, the tester chose the lists written without it.
+- **Show what a guess looks like.** The first version of the prompt still wrote a few guesses as facts, although it was told not to. A rule with a wrong and a right example helped.
+- **Fixing one mistake can cause another.** The prompt once refused a ticket that could be tested, so we added "if you are in doubt, write the checklist". Later it also wrote one for a raw ticket. We haven't tested if that sentence is the reason.
+- **A contradiction is a question for the BA, not a check.** The prompt marks it in the list, but nobody can tick it off. It has to be answered first.
 
 **Test cases and change impact**
 - **Missing coverage isn't the main risk, guessing is.** On a thin story, a normal prompt covered every criterion, but wrote guesses as expected results. A tester would then report bugs that aren't there.
@@ -254,8 +330,9 @@ Plain Markdown, usable on their own:
 - [Change impact](checklists/change-impact.md): what a change could break elsewhere. `/qafriend:impact` reads this one.
 - [Requirements analysis](checklists/requirements-analysis.md): gaps to find in a story before development starts.
 - [Exploratory testing](checklists/exploratory-testing.md): the main functions first, then interruptions, network, permissions and more. `/qafriend:cases` takes a few mobile checks from it.
+- [UI elements](checklists/ui-elements.md): what to check on buttons, text fields, lists, pop-ups and 27 more, in mobile and web apps. No command reads it.
 
-They separate what applies to every app from what is specific to native, hybrid and mobile web apps.
+The first three separate what applies to every app from what is specific to native, hybrid and mobile web apps.
 
 ## License
 
